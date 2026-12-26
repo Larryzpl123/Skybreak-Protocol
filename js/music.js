@@ -570,6 +570,32 @@ export const Music = {
     this.settings().src = 'theme'; Save.write();
     this.useTheme(true);
   },
+  // the player's songs, also while the theme plays (the list in the Music window)
+  myTracks() { return !this.isTheme ? this.tracks : this.canGoBack() && this.saved ? this.saved.tracks : []; },
+  // one of them picked from that list
+  playMine(i) {
+    if (!this.isTheme) { this.playAt(i); return; }
+    if (!this.myTracks()[i]) return;
+    const { tracks, folder } = this.saved;
+    this.mine();
+    this.load(tracks, folder, false);
+    this.playAt(i);
+  },
+  // the Music window opens while the theme plays, after a refresh: read the remembered folder for the list, if Chrome
+  // still allows it without asking
+  async peek() {
+    const h = this.handle, still = () => this.handle === h && !this.saved && this.canGoBack();
+    if (!h || this.peeking || !still()) return;
+    this.peeking = true;
+    try {
+      const out = [];
+      if (await h.queryPermission({ mode: 'read' }) === 'granted') {
+        await scanDir(h, out, () => {});
+        if (out.length && still()) { this.saved = { tracks: out, folder: h.name }; this.emit(); }
+      }
+    } catch {}
+    this.peeking = false;
+  },
   // the "My songs" button (while the theme plays): back to the player's songs without picking them again
   canGoBack() { return this.isTheme && this.settings().src === 'theme' && !!(this.saved || this.handle); },
   async backToMine() {

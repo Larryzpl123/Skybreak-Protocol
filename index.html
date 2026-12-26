@@ -530,8 +530,8 @@
   .mi{width:1.25em;height:1.25em;fill:currentColor;display:block;pointer-events:none} .miPause,.isPlaying > .miPlay{display:none} .isPlaying > .miPause{display:block}
   .mBtns .hgBtn{font-size:15px;padding:6px 14px} .mModes .hgBtn{flex:1}
   .mVolL{font-size:12px;color:var(--dim)} #hgMusicVol{flex:1;accent-color:var(--accent)}
-  /* controls on the left, the search and the song list on the right; one under the other where there is no room. With only
-     the theme there is no list, and the window is as narrow as its controls. */
+  /* controls on the left, the search and the song list on the right; one under the other where there is no room. Without
+     songs of the player's own there is no list, and the window is as narrow as its controls. */
   #hgMusicBox{width:min(460px,90cqw);max-height:94cqh;box-sizing:border-box;overflow-y:auto} #hgMusicBox.wide{width:min(900px,92cqw)}
   .mCols{display:flex;flex-wrap:wrap;gap:10px 24px} .mLeft,.mRight{flex:1 1 320px;min-width:0} .mRight{flex-direction:column}
   #hgMusicBox .mLeft{text-align:center} #hgMusicBox .mLeft .shRow,#hgMusicBox .mCheck{justify-content:center}
@@ -1042,7 +1042,7 @@
   background:rgba(180,30,30,.95);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:pre-wrap"></div>
 </div><!-- #app -->
 <script>
-  window.__EXPECT_BUILD = '2026-12-25g';
+  window.__EXPECT_BUILD = '2026-12-26a';
   // A cached old page (a home-screen app kept one for days, and its runs had no take-off tickets): ask the server
   // for the current page, and if it is a newer version, open that. ?b=... is a new address, so nothing cached is
   // reused; it reloads at most once per version and never goes back to an older one.

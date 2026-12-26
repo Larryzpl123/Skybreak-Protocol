@@ -693,7 +693,7 @@ export class Hangar {
 
   /* ---------- Music (music.js): the player's own songs ---------- */
   wireMusic() {
-    this.$('hgMusicBtn').onclick = () => { this.$('hgMusicBox').style.display = 'block'; this.renderMusic(); this.showCurrentSong(); };
+    this.$('hgMusicBtn').onclick = () => { this.$('hgMusicBox').style.display = 'block'; this.renderMusic(); this.showCurrentSong(); Music.peek(); };
     this.$('hgMusicClose').onclick = () => { this.$('hgMusicBox').style.display = 'none'; };
     // Chrome / Edge pick a real folder; other browsers use the folder input (must be clicked inside the click itself)
     // While the theme plays and the player's songs can be gone back to, the main button does that (its label says so);
@@ -718,26 +718,25 @@ export class Hangar {
     find.oninput = () => { this.renderSongs(); this.$('hgMusicList').scrollTop = 0; };
     find.onkeydown = e => {                              // Enter: play the first match (not while an IME is still composing)
       if (e.key !== 'Enter' || e.isComposing || !find.value.trim()) return;
-      const hits = searchTracks(Music.tracks, find.value);
-      if (hits.length) Music.playAt(hits[0]);
+      const hits = searchTracks(Music.myTracks(), find.value);
+      if (hits.length) Music.playMine(hits[0]);
     };
-    this.$('hgMusicList').onclick = e => { const b = e.target.closest('[data-i]'); if (b) Music.playAt(+b.dataset.i); };
+    this.$('hgMusicList').onclick = e => { const b = e.target.closest('[data-i]'); if (b) Music.playMine(+b.dataset.i); };
     Music.onChange(() => this.renderMusic());
   }
   // the song list, filtered by the search box. Redrawn only when the songs, the search or the current song changed.
   renderSongs() {
-    const n = Music.tracks.length, list = this.$('hgMusicList');
-    const hasList = n > 0 && !Music.isTheme;
+    const songs = Music.myTracks(), list = this.$('hgMusicList'), hasList = songs.length > 0;      // (also while the theme plays)
     this.$('hgMusicRight').style.display = hasList ? 'flex' : 'none';
     this.$('hgMusicBox').classList.toggle('wide', hasList);
-    if (!n || Music.isTheme || this.$('hgMusicBox').style.display !== 'block') return;
-    const q = this.$('hgMusicFind').value || '', cur = Music.list.current;
+    if (!hasList || this.$('hgMusicBox').style.display !== 'block') return;
+    const q = this.$('hgMusicFind').value || '', cur = Music.isTheme ? -1 : Music.list.current;
     const was = this.songsShown;
-    if (was && was.tracks === Music.tracks && was.q === q && was.cur === cur && was.silent === Music.silent) return;
-    this.songsShown = { tracks: Music.tracks, q, cur, silent: Music.silent };
-    const SHOW = 1000, hits = searchTracks(Music.tracks, q), top = list.scrollTop;
+    if (was && was.tracks === songs && was.q === q && was.cur === cur && was.silent === Music.silent) return;
+    this.songsShown = { tracks: songs, q, cur, silent: Music.silent };
+    const SHOW = 1000, hits = searchTracks(songs, q), top = list.scrollTop;
     list.innerHTML = hits.slice(0, SHOW).map(i => {
-      const t = Music.tracks[i], dir = trackFolder(t);
+      const t = songs[i], dir = trackFolder(t);
       return `<button class="mSong${i === cur ? ' on' : ''}${t.silent ? ' mute' : ''}" data-i="${i}"><span data-raw>${esc(t.name)}</span>${t.silent ? '<small>no sound</small>' : ''}${dir ? `<small data-raw>${esc(dir)}</small>` : ''}</button>`;
     }).join('') + (hits.length > SHOW ? `<div class="mMore">${hits.length - SHOW} more: search to find them</div>` : hits.length ? '' : '<div class="mMore">No song with that name.</div>');
     list.scrollTop = top;
@@ -757,7 +756,7 @@ export class Hangar {
   renderMusic() {
     const s = Music.settings(), n = Music.tracks.length;
     const mine = Music.mineName || Music.folder, until = Music.isTheme ? ' Until then, the game\'s theme plays.' : '';
-    const status = Music.isTheme && Music.state === 'ready' ? (Music.canGoBack() ? 'Playing the game\'s own theme. My songs goes back to yours.' : 'Playing the game\'s own theme. Choose a folder or songs to play your own music instead (it is remembered).')
+    const status = Music.isTheme && Music.state === 'ready' ? (Music.canGoBack() ? (Music.myTracks().length ? 'Playing the game\'s own theme. Pick a song to go back to yours.' : 'Playing the game\'s own theme. My songs goes back to yours.') : 'Playing the game\'s own theme. Choose a folder or songs to play your own music instead (it is remembered).')
       : Music.state === 'ready' ? `${n >= MAX_TRACKS ? 'The first ' : ''}${n} song${n === 1 ? '' : 's'}${Music.folder ? ` from "${Music.folder}"` : ''}`
       : Music.state === 'loading' ? `Reading your folder... ${Music.found || ''}`
       : Music.state === 'allow' ? `Your folder "${mine}" is remembered: press Allow to play it again.${until}`
@@ -770,7 +769,7 @@ export class Hangar {
     const back = Music.canGoBack(), name = Music.saved ? Music.saved.folder : Music.mineName;
     this.$('hgMusicPick').textContent = back ? `\ud83d\udcc1 My songs${name ? ` (${name})` : ''}` : '\ud83d\udcc1 Choose a folder';
     this.$('hgMusicPick').title = back ? 'Back to your own songs (press again afterwards to choose another folder)' : 'Choose a folder of songs';
-    this.$('hgMusicModes').style.display = this.$('hgMusicTrimRow').style.display = Music.isTheme ? 'none' : '';
+    this.$('hgMusicModes').style.display = this.$('hgMusicTrimRow').style.display = Music.isTheme && !Music.myTracks().length ? 'none' : '';      // (with the list: the window keeps its size)
     this.$('hgMusicTrim').checked = !!s.trim;
     this.$('hgMusicNow').textContent = Music.nowName() || '-';
     this.$('hgMusicPlay').classList.toggle('isPlaying', Music.playing());

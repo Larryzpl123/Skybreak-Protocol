@@ -286,6 +286,7 @@ export const ZH = [
   ["Use the phone's buttons for the music volume: the slider stopped working", '音乐音量请用手机侧键调：滑条失灵了'],
   ['Search songs (Enter plays the first one)', '搜歌（回车播放第一首）'], ['no sound', '没有声音'], ['{0} more: search to find them', '还有 {0} 首，搜索才能找到'], ['No song with that name.', '没有叫这个名字的歌。'],
   ['{0} song{1} from "{2!}"', '“{2}”里的 {0} 首歌'], ['{0#} songs', '{0} 首歌'], ['{0#} song', '{0} 首歌'], ['The first {0} song{1} from "{2!}"', '“{2}”里的前 {0} 首歌'], ['The first {0} songs', '前 {0} 首歌'],
+  ["Playing the game's own theme. Pick a song to go back to yours.", '正在放游戏主题曲。点一首歌就回到你自己的歌。'],
   ["Playing the game's own theme. My songs goes back to yours.", '正在放游戏主题曲。按“我的歌”回到你自己的歌。'], ["Playing the game's own theme. Choose a folder or songs to play your own music instead (it is remembered).", '正在放游戏主题曲。选一个文件夹或几首歌，就改放你自己的（会记住）。'],
   ['Reading your folder... {0}', '正在读取文件夹… {0}'], ['Reading your folder...', '正在读取文件夹…'], ['Your folder "{0!}" is remembered: press Allow to play it again.{1}', '记得你的文件夹“{0}”：按“允许”继续放。{1}'],
   ["This browser can't remember a folder: choose it again.{0}", '这个浏览器记不住文件夹：请重新选。{0}'], ["Until then, the game's theme plays.", '在那之前先放游戏主题曲。'], ['No songs yet. Choose a folder of music (mp3, m4a, mp4, wav, ogg, flac).', '还没有歌。选一个音乐文件夹（mp3、m4a、mp4、wav、ogg、flac）。'],
