@@ -36,6 +36,12 @@ export function tierAt(level) {
   return { rank: TIERS[n][0], plane: TIERS[n][1], n };
 }
 
+// the same ranks by place on a board: the first tenth of the pilots Phantom, the next tenth Legend, ... the last Rookie
+export const tierOfPlace = (place, total) => tierN(TIERS.length - 1 - Math.floor((place - 1) * TIERS.length / Math.max(place, total, 1)));
+// ... and by points out of a maximum (a plane's two grades together)
+export const tierOfPoints = (points, max) => tierN(Math.floor(points * TIERS.length / (max + 1)));
+function tierN(i) { const n = Math.max(0, Math.min(TIERS.length - 1, i)); return { rank: TIERS[n][0], n }; }
+
 // how far along its skill the AI is at a level (CFG.ladder.skillAt: straight lines between the listed levels)
 export function skillAt(lv) {
   const pts = L().skillAt;

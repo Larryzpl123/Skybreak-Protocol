@@ -3,7 +3,7 @@
 // All the rules live in parts.js / blueprint.js / spec.js (pure functions, tested).
 // This file only handles visuals and input and makes no numeric decisions, so there is one source of truth for the rules.
 
-import { tierAt } from './ladder.js';
+import { tierAt, tierOfPlace, tierOfPoints } from './ladder.js';
 import { View } from './view.js';
 import { planeLink, planeToCode, codeToPlane, partsTextToCode, partsToText } from './share.js';
 import { aiPrompt } from './aiprompt.js';
@@ -78,8 +78,12 @@ const pilot = r => `${esc(r.callsign)} <span class="rsP">#${r.id}</span>` +
   (r.locked === 0 ? '<span class="rsU" title="This pilot can still change their callsign">not locked</span>' : '');
 // Copy: load the plane that run was flown in (the server keeps its parts, never a name)
 const copyBtn = r => (r.hp ? ` <button class="rsCopy" data-id="${Number(r.id)}" data-day="${esc(r.day || '')}" data-plane="${r.src === 'plane' ? esc(r.plane) : ''}" data-who="${esc(pilotName(r))}" title="Load this plane into your hangar">Copy</button>` : '');
-// the AI Ladder's ranks as a tag, left of the ladder level or (the same numbers) of the wave a run reached
-const tierTag = level => { const { rank, n } = tierAt(level); return `<span class="rsTier t${n < 3 ? 0 : n < 6 ? 1 : n < 9 ? 2 : 3}">${rank}</span>`; };
+// the AI Ladder's ranks as a tag, left of the ladder level, of the wave a run reached (the same numbers), of the rating
+// (by place) and of a plane's two grades (both together, what the Planes board is sorted by). Colors: Rookie to Wingman gray, Pilot and Veteran green, Ace blue, Top Gun to
+// Legend gold, Phantom purple.
+const TIER_COLOR = [0, 0, 0, 1, 1, 2, 3, 3, 3, 4];
+const rankTag = ({ rank, n }) => `<span class="rsTier t${TIER_COLOR[n]}">${rank}</span>`;
+const tierTag = level => rankTag(tierAt(level));
 const boardRow = (r, mine) => `<tr${mine ? ' class="rsMe"' : ''}><td class="rsN">${r.rank}</td><td>${pilot(r)}</td>
   <td class="rsNum">${r.score}</td><td class="rsTierCell">${tierTag(r.wave)}</td><td class="rsNum">${r.wave}</td><td class="rsPlane">${esc(r.plane)}${copyBtn(r)}</td>
   <td class="rsNum">${fmtTime(r.time)}</td><td>${r.day ? fmtDay(r.day) : fmtDate(r.at)}</td></tr>`;
@@ -96,17 +100,17 @@ const placeMe = (rows, me) => {
 };
 
 // versus board: Elo rating, matches, wins
-const pvpRow = (r, mine) => `<tr${mine ? ' class="rsMe"' : ''}><td class="rsN">${r.rank || '-'}</td><td>${pilot(r)}</td>
-  <td class="rsNum">${r.elo}</td><td class="rsNum">${r.games}</td><td class="rsNum">${r.wins}</td></tr>`;
+const pvpRow = (r, mine, total) => `<tr${mine ? ' class="rsMe"' : ''}><td class="rsN">${r.rank || '-'}</td><td>${pilot(r)}</td>
+  <td class="rsTierCell">${r.rank ? rankTag(tierOfPlace(r.rank, total)) : ''}</td><td class="rsNum">${r.elo}</td><td class="rsNum">${r.games}</td><td class="rsNum">${r.wins}</td></tr>`;
 function pvpBoardHtml(res, myId) {
   const me = res.me;
   let you = '<div class="rsYou">Play a rated Versus match (Multiplayer, 2 to 4 pilots) to get a rating. Everyone starts at 1000.</div>';
   if (me && me.games) you = `<div class="rsYou">You are <b>${pilot(me)}</b> · rating <b>${me.elo}</b> after ${me.games} match${me.games === 1 ? '' : 'es'}` +
     (me.rank ? ` · rank <b>#${me.rank}</b> of ${res.total}` : ' · lock in your callsign to be listed') + '</div>';
   if (!res.rows.length && !(me && me.rank)) return you + '<div class="rsEmpty">No rated matches yet.</div>';
-  let rows = placeMe(res.rows, me).map(r => pvpRow(r, r.id === myId)).join('');
-  if (me && me.rank && me.rank > res.rows.length + 1) rows += `<tr class="rsGap"><td colspan="5">...</td></tr>` + pvpRow(me, true);
-  return you + `<table class="rsTable"><thead><tr><th>#</th><th>Pilot</th><th>Rating</th><th>Matches</th><th>Wins</th></tr></thead><tbody>${rows}</tbody></table>`;
+  let rows = placeMe(res.rows, me).map(r => pvpRow(r, r.id === myId, res.total)).join('');
+  if (me && me.rank && me.rank > res.rows.length + 1) rows += `<tr class="rsGap"><td colspan="6">...</td></tr>` + pvpRow(me, true, res.total);
+  return you + `<table class="rsTable"><thead><tr><th>#</th><th>Pilot</th><th></th><th>Rating</th><th>Matches</th><th>Wins</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 // Creative board: best run in a plane over the normal limits, with the load it carried
@@ -164,14 +168,14 @@ export function designRows(res) {
 const gradeCell = (g, n) => `<span class="${g === 'S' || g === 'SS' || g === 'SSS' ? 'grade g-top' : g === 'A' || g === 'B' ? 'grade g-good' : 'grade g-low'}">${esc(g)}</span> <span class="rsP">${n}</span>`;
 const designRow = (r, i, mine) => `<tr${mine ? ' class="rsMe"' : ''}><td class="rsN">${r.rank}</td>
   <td class="rsPlane">${r.sample ? `${esc(r.sample)} <span class="rsP">sample</span>` : `${pilot(r)}'s plane`} <button class="rsCopy" data-i="${i}" title="Load this plane into your hangar">Copy</button></td>
-  <td>${gradeCell(r.waveGrade, `wave ${r.wave}`)}</td><td>${gradeCell(r.duelGrade, `${Math.round(r.share * 100)}%`)}</td></tr>`;
+  <td class="rsTierCell">${rankTag(tierOfPoints(r.points, 2 * (GRADES.length - 1)))}</td><td>${gradeCell(r.waveGrade, `wave ${r.wave}`)}</td><td>${gradeCell(r.duelGrade, `${Math.round(r.share * 100)}%`)}</td></tr>`;
 function designsBoardHtml(res, myId) {
   const rows = designRows(res);
   const mineAt = rows.find(r => !r.sample && r.id === myId);
   const you = `<div class="rsYou">The best planes by their AI Test grades (Waves + Duels). To put yours here: fly it on today's map until it is on the board, and AI test it in the hangar (either order).` +
     (mineAt ? ` Your best plane is <b>#${mineAt.rank}</b>.` : '') + '</div>';
   if (!rows.length) return you + '<div class="rsEmpty">No planes yet.</div>';
-  return you + `<table class="rsTable"><thead><tr><th>#</th><th>Plane</th><th>Waves</th><th>Duels</th></tr></thead><tbody>${rows.map((r, i) => designRow(r, i, !r.sample && r.id === myId)).join('')}</tbody></table>`;
+  return you + `<table class="rsTable"><thead><tr><th>#</th><th>Plane</th><th></th><th>Waves</th><th>Duels</th></tr></thead><tbody>${rows.map((r, i) => designRow(r, i, !r.sample && r.id === myId)).join('')}</tbody></table>`;
 }
 
 // res = the /top response, myId = this browser's player id (or null)
