@@ -2,7 +2,7 @@
 // The browser draws a <select>'s list itself, upright on the SCREEN, so in the turned game it lay on its side: while
 // turned, a tap on a select opens the list drawn here instead. The sliders are moved here too: a finger on one also
 // scrolled the window it is in, and that kept the slider from following. And typing: the phone's keyboard comes up
-// upright, so a tap on a text field opens an upright one above it (openType).
+// upright, so a tap on a text field opens an upright page to type in (openType).
 
 import { View } from './view.js';
 import { t } from './i18n.js';
@@ -61,13 +61,19 @@ export const isTextField = el => !!el && !el.disabled && !el.readOnly
 
 let typing = null;
 export function closeType() { if (typing) { const t = typing; typing = null; t.remove(); } }
-// An upright field at the top of the screen, outside #app. What is typed goes into the game's own field at once (its
+// A page with one upright field, over the whole screen: with the turned game still showing around it, there were two
+// fields and two directions at once. In the hangar's look (light / dark), titled like its window. What is typed goes into the game's own field at once (its
 // handlers run as if typed there), so closing it any way loses nothing. Call it inside a touch: only then does an iPhone
 // open the keyboard.
 export function openType(field) {
   closeMenu(); closeType();
   const doc = field.ownerDocument, bar = typing = doc.createElement('div'), long = field.tagName === 'TEXTAREA';
-  bar.className = 'tType';
+  const hangar = doc.getElementById('hangar'), win = field.closest('.hgModal'), head = win && win.querySelector('.hgHead');
+  bar.className = 'tType' + (hangar && hangar.classList.contains('light') ? ' light' : '');
+  const top = doc.createElement('div'), title = doc.createElement('span');
+  top.className = 'tTop';
+  title.setAttribute('data-raw', '');
+  title.textContent = head ? head.textContent.trim() : '';
   const box = doc.createElement(long ? 'textarea' : 'input'), done = doc.createElement('button');
   if (!long) box.type = field.type === 'search' ? 'search' : 'text';
   for (const a of ['placeholder', 'maxlength', 'autocapitalize', 'autocomplete', 'spellcheck']) {
@@ -98,7 +104,9 @@ export function openType(field) {
   done.onclick = () => { send(false); closeType(); };
   // the keyboard was put away: the field goes too (not when the player only went to another app to copy something)
   box.onblur = () => setTimeout(() => { if (typing === bar && !doc.hidden && doc.activeElement !== box) { send(false); closeType(); } }, 200);
-  bar.append(box, done);
+  bar.onclick = e => { if (e.target === bar) { send(false); closeType(); } };      // (beside the field)
+  top.append(title, done);
+  bar.append(top, box);
   doc.body.appendChild(bar);
   box.focus();
   if (box.setSelectionRange) box.setSelectionRange(box.value.length, box.value.length);

@@ -489,13 +489,15 @@
   .hgSel option{background:#16202b;color:var(--ink)}
   /* drawn turned: turned.js opens these lists itself (the browser's own would lie on its side) */
   #app.turned select{pointer-events:none}
-  /* ... and the upright field for typing (outside #app, so it is as upright as the keyboard) */
-  .tType{position:fixed;left:0;right:0;top:0;z-index:200;display:flex;gap:8px;align-items:flex-start;box-sizing:border-box;
-    padding:calc(env(safe-area-inset-top) + 10px) 10px 10px;background:#141d27;border-bottom:1px solid rgba(120,200,230,.35);box-shadow:0 10px 40px rgba(0,0,0,.6)}
-  .tType :is(input,textarea){flex:1;min-width:0;box-sizing:border-box;font:16px -apple-system,system-ui,sans-serif;padding:10px 12px;border-radius:9px;
-    border:1px solid rgba(120,200,230,.4);background:#0b1118;color:#e8f4ff;-webkit-user-select:text;user-select:text;touch-action:auto}
-  .tType textarea{height:120px;resize:none}
-  .tType button{font:600 16px -apple-system,system-ui,sans-serif;padding:10px 16px;border-radius:9px;border:0;background:#66ffcc;color:#08231a}
+  /* ... and typing: a page of its own, upright like the keyboard, over the whole turned game (outside #app) */
+  .tType{position:fixed;inset:0;z-index:200;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 14px) 16px 16px;background:#0f1720;color:#e8f4ff;
+    font:16px -apple-system,"PingFang SC",system-ui,sans-serif}
+  .tType .tTop{display:flex;align-items:center;gap:12px;margin-bottom:14px} .tType .tTop span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tType :is(input,textarea){display:block;width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border-radius:10px;outline:none;
+    border:1.5px solid #66ffcc;background:#0b1118;color:inherit;-webkit-user-select:text;user-select:text;touch-action:auto}
+  .tType textarea{height:min(170px,24vh);resize:none}
+  .tType button{font:600 16px -apple-system,"PingFang SC",system-ui,sans-serif;padding:9px 18px;border-radius:10px;border:0;background:#66ffcc;color:#08231a}
+  .tType.light{background:#eef2f6;color:#1a2430} .tType.light :is(input,textarea){background:#fff;border-color:#0a9168} .tType.light button{background:#0a9168;color:#fff}
   .tMenu{position:absolute;inset:0;z-index:9;pointer-events:auto;cursor:pointer}
   .tList{position:absolute;max-width:min(340px,80cqw);overflow-y:auto;touch-action:none;padding:4px;border-radius:12px;background:#111a24;
     border:1px solid rgba(120,200,230,.3);box-shadow:0 12px 36px rgba(0,0,0,.45)}
@@ -1076,7 +1078,7 @@
   background:rgba(180,30,30,.95);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:pre-wrap"></div>
 </div><!-- #app -->
 <script>
-  window.__EXPECT_BUILD = '2026-12-27b';
+  window.__EXPECT_BUILD = '2026-12-27c';
   // A cached old page (a home-screen app kept one for days, and its runs had no take-off tickets): ask the server
   // for the current page, and if it is a newer version, open that. ?b=... is a new address, so nothing cached is
   // reused; it reloads at most once per version and never goes back to an older one.
