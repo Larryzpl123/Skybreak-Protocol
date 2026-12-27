@@ -187,7 +187,7 @@ export const ZH = [
 
   /* ---------- your runs ---------- */
   ['YOUR RECENT RUNS', '你最近的战绩'], ['newest first · runs under 30 s left out', '最新的在前 · 不到 30 秒的不算'], ['YOUR RECENT RUNS <1>newest first · runs under 30 s left out</1>', '你最近的战绩 <1>最新的在前 · 不到 30 秒的不算</1>'],
-  ['Close', '关闭'], ['Copy as text', '复制成文字'], ['No runs yet. Every run longer than 30 seconds shows up here.', '还没有战绩。超过 30 秒的每一局都会出现在这里。'],
+  ['Close', '关闭'], ['Done', '完成'], ['Copy as text', '复制成文字'], ['No runs yet. Every run longer than 30 seconds shows up here.', '还没有战绩。超过 30 秒的每一局都会出现在这里。'],
   ['Enemy fire {0#}', '敌方火力 {0}'], ['Collisions {0#}', '碰撞 {0}'], ['Drones {0#}', '无人机 {0}'], ['Terrain {0#}', '地形 {0}'],
   ['best score', '最高得分'], ['best wave', '最高波次'], ['runs', '局数'], ['Drones', '无人机'], ['Terrain', '地形'], ['{0} {1}%', '{0} {1}%'],
   ['Wave', '波次'], ['Time', '时间'], ['Acc', '命中'], ['Died to', '死因'], ['Damage taken', '受到的伤害'], ['BEST WAVE PER PLANE', '每架飞机的最高波次'],

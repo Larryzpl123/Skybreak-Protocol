@@ -1,9 +1,11 @@
 // js/turned.js: menus and sliders while the game is drawn turned (view.js: a phone locked to portrait).
 // The browser draws a <select>'s list itself, upright on the SCREEN, so in the turned game it lay on its side: while
 // turned, a tap on a select opens the list drawn here instead. The sliders are moved here too: a finger on one also
-// scrolled the window it is in, and that kept the slider from following.
+// scrolled the window it is in, and that kept the slider from following. And typing: the phone's keyboard comes up
+// upright, so a tap on a text field opens an upright one above it (openType).
 
 import { View } from './view.js';
+import { t } from './i18n.js';
 
 // a screen rectangle -> the same in game coordinates
 export function gameRect(r) {
@@ -53,6 +55,55 @@ function openMenu(sel) {
   if (picked) list.scrollTop = picked.offsetTop - list.clientHeight / 2 + picked.offsetHeight / 2;
 }
 
+// can be typed into: these get the upright field
+export const isTextField = el => !!el && !el.disabled && !el.readOnly
+  && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' && /^(text|search)?$/.test(el.type || ''));
+
+let typing = null;
+export function closeType() { if (typing) { const t = typing; typing = null; t.remove(); } }
+// An upright field at the top of the screen, outside #app. What is typed goes into the game's own field at once (its
+// handlers run as if typed there), so closing it any way loses nothing. Call it inside a touch: only then does an iPhone
+// open the keyboard.
+export function openType(field) {
+  closeMenu(); closeType();
+  const doc = field.ownerDocument, bar = typing = doc.createElement('div'), long = field.tagName === 'TEXTAREA';
+  bar.className = 'tType';
+  const box = doc.createElement(long ? 'textarea' : 'input'), done = doc.createElement('button');
+  if (!long) box.type = field.type === 'search' ? 'search' : 'text';
+  for (const a of ['placeholder', 'maxlength', 'autocapitalize', 'autocomplete', 'spellcheck']) {
+    const v = field.getAttribute(a);
+    if (v !== null) box.setAttribute(a, v);
+  }
+  box.setAttribute('data-raw', '');
+  box.value = field.value;
+  done.textContent = t('Done');
+  const send = composing => {
+    if (field.value !== box.value) {
+      field.value = box.value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (!composing && box.value !== field.value) box.value = field.value;      // (a room code is cleaned up while typing)
+  };
+  box.oninput = e => send(!!e.isComposing);
+  bar.onkeydown = bar.onkeyup = e => {
+    e.stopPropagation();                                   // (the game's own keys)
+    if (e.type !== 'keydown' || e.isComposing) return;
+    if (e.key === 'Escape') closeType();
+    else if (e.key === 'Enter' && !long && e.target === box) {
+      e.preventDefault();
+      send(false); closeType();
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));      // (search, load, restore: what Enter does there)
+    }
+  };
+  done.onclick = () => { send(false); closeType(); };
+  // the keyboard was put away: the field goes too (not when the player only went to another app to copy something)
+  box.onblur = () => setTimeout(() => { if (typing === bar && !doc.hidden && doc.activeElement !== box) { send(false); closeType(); } }, 200);
+  bar.append(box, done);
+  doc.body.appendChild(bar);
+  box.focus();
+  if (box.setSelectionRange) box.setSelectionRange(box.value.length, box.value.length);
+}
+
 export function installTurnedControls(doc = globalThis.document) {
   if (!doc || !doc.addEventListener) return;
   const at = t => View.toView(t.clientX, t.clientY);
@@ -67,6 +118,7 @@ export function installTurnedControls(doc = globalThis.document) {
     if (!View.rot || e.touches.length !== 1) return;
     const t = e.touches[0], el = e.target;
     if (el.tagName === 'INPUT' && el.type === 'range') { if (!el.disabled) { slide = { el }; e.preventDefault(); move(t, 'input'); } return; }
+    if (isTextField(el)) { tap = { field: el, x: t.clientX, y: t.clientY }; return; }
     // (while turned the selects take no touches themselves, see index.html, so the browser's own list never opens:
     // the touch lands on what is around the select)
     const sel = [...doc.querySelectorAll('select')].find(s => {
@@ -83,7 +135,7 @@ export function installTurnedControls(doc = globalThis.document) {
   }, { passive: false });
   doc.addEventListener('touchend', e => {
     if (slide) { e.preventDefault(); move(e.changedTouches[0], 'change'); slide = null; }
-    else if (tap) { e.preventDefault(); openMenu(tap.sel); tap = null; }
+    else if (tap) { e.preventDefault(); if (tap.field) openType(tap.field); else openMenu(tap.sel); tap = null; }
   }, { passive: false });
   doc.addEventListener('touchcancel', () => { if (slide) slide.el.dispatchEvent(new Event('change', { bubbles: true })); tap = slide = null; });
   if (typeof addEventListener === 'function') addEventListener('resize', closeMenu);
