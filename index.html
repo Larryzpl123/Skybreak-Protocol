@@ -451,6 +451,10 @@
   #hgBoardView{max-height:60cqh;overflow-y:auto;margin-top:4px;overscroll-behavior:contain;contain:content}
   #hgBoardMe{font-size:12.5px;line-height:1.5} #hgBoardMe b{color:var(--gold)}
   .rsTable tr.rsMe td{background:rgba(255,216,77,.12);color:#fff}
+  /* AI Ladder board: the rank of the AI beaten at that level */
+  .rsTier{display:inline-block;font-size:11px;font-weight:600;line-height:1.5;padding:0 7px;border-radius:5px;border:1px solid currentColor;color:var(--dim)} .rsTable td.rsTierCell{text-align:right;padding-right:2px}
+  .rsTier.t1{color:#4fd6a6} .rsTier.t2{color:#ffc94d} .rsTier.t3{color:#c9a2ff;background:rgba(170,110,255,.16)}
+  #hangar.light .rsTier.t1{color:#0a8560} #hangar.light .rsTier.t2{color:#8f6000} #hangar.light .rsTier.t3{color:#7034c4}
   .rsGap td{color:var(--dim);text-align:center;padding:2px}
   .rsYou{font-size:13px;margin-bottom:10px} .rsYou b{color:var(--gold)}
   .rsTabs{display:flex;gap:5px;margin:4px 0 10px;overflow-x:auto}   /* one row (10 tabs since the Planes board); a narrow screen scrolls it */
@@ -1078,7 +1082,7 @@
   background:rgba(180,30,30,.95);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:pre-wrap"></div>
 </div><!-- #app -->
 <script>
-  window.__EXPECT_BUILD = '2026-12-27c';
+  window.__EXPECT_BUILD = '2026-12-27d';
   // A cached old page (a home-screen app kept one for days, and its runs had no take-off tickets): ask the server
   // for the current page, and if it is a newer version, open that. ?b=... is a new address, so nothing cached is
   // reused; it reloads at most once per version and never goes back to an older one.

@@ -30,6 +30,12 @@ const TIERS = [
   ['Legend', 'Flying Fortress'], ['Phantom', 'Delta Dart'],
 ];
 
+// a level's tier: { rank: 'Rookie' ... 'Phantom', plane, n: 0 ... 9 }
+export function tierAt(level) {
+  const n = Math.min(TIERS.length - 1, Math.floor((Math.max(1, Math.floor(level) || 1) - 1) / 3));
+  return { rank: TIERS[n][0], plane: TIERS[n][1], n };
+}
+
 // how far along its skill the AI is at a level (CFG.ladder.skillAt: straight lines between the listed levels)
 export function skillAt(lv) {
   const pts = L().skillAt;
@@ -48,7 +54,7 @@ export function aiSkill(level) {
   const t = skillAt(lv);
   const over = Math.max(0, lv - C.skillCap);
   const f = Math.min(1, Math.max(0, (lv - 3) / 22));          // flares: level 3 -> 25                 // past the cap: only hull and damage grow
-  const [rank, plane] = TIERS[Math.min(TIERS.length - 1, Math.floor((lv - 1) / 3))];
+  const { rank, plane } = tierAt(lv);
   return {
     level: lv, rank, plane,
     hp: Math.round(lerp(C.hp[0], C.hp[1], t) * (1 + over * C.hpPerLevel)),

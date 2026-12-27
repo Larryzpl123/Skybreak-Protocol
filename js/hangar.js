@@ -3,6 +3,7 @@
 // All the rules live in parts.js / blueprint.js / spec.js (pure functions, tested).
 // This file only handles visuals and input and makes no numeric decisions, so there is one source of truth for the rules.
 
+import { tierAt } from './ladder.js';
 import { View } from './view.js';
 import { planeLink, planeToCode, codeToPlane, partsTextToCode, partsToText } from './share.js';
 import { aiPrompt } from './aiprompt.js';
@@ -121,9 +122,10 @@ function creativeBoardHtml(res, myId) {
   return you + `<table class="rsTable"><thead><tr><th>#</th><th>Pilot</th><th>Score</th><th>Wave</th><th data-zh="负载">Load</th><th>Survived</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-// AI Ladder board: the highest level each pilot has cleared
+// AI Ladder board: the highest level each pilot has cleared, with the rank of the AI they beat there
+const tierTag = level => { const { rank, n } = tierAt(level); return `<span class="rsTier t${n < 3 ? 0 : n < 6 ? 1 : n < 9 ? 2 : 3}">${rank}</span>`; };
 const ladderRow = (r, mine) => `<tr${mine ? ' class="rsMe"' : ''}><td class="rsN">${r.rank || '-'}</td><td>${pilot(r)}</td>
-  <td class="rsNum">${r.level}</td><td class="rsNum">${fmtTime(r.time)}</td><td>${fmtDate(r.at)}</td></tr>`;
+  <td class="rsTierCell">${tierTag(r.level)}</td><td class="rsNum">${r.level}</td><td class="rsNum">${fmtTime(r.time)}</td><td>${fmtDate(r.at)}</td></tr>`;
 function ladderBoardHtml(res, myId) {
   const me = res.me;
   let you = '<div class="rsYou">AI Ladder (button next to Multiplayer): beat an AI pilot that gets better every level. A loss just means trying that level again.</div>';
@@ -133,8 +135,8 @@ function ladderBoardHtml(res, myId) {
       (me.today >= me.perDay ? ' (more today are practice, not ranked, until 00:00 UTC)' : '') : '') + '</div>';
   if (!res.rows.length && !(me && me.rank)) return you + '<div class="rsEmpty">Nobody has cleared a level yet.</div>';
   let rows = placeMe(res.rows, me).map(r => ladderRow(r, r.id === myId)).join('');
-  if (me && me.rank && me.rank > res.rows.length + 1) rows += `<tr class="rsGap"><td colspan="5">...</td></tr>` + ladderRow(me, true);
-  return you + `<table class="rsTable"><thead><tr><th>#</th><th>Pilot</th><th>Level</th><th>Last level took</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>`;
+  if (me && me.rank && me.rank > res.rows.length + 1) rows += `<tr class="rsGap"><td colspan="6">...</td></tr>` + ladderRow(me, true);
+  return you + `<table class="rsTable"><thead><tr><th>#</th><th>Pilot</th><th></th><th>Level</th><th>Last level took</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 // The Planes board: planes ranked by their AI Test grades, Waves grade + Duels grade (F = 0 ... SSS = 7), then the
