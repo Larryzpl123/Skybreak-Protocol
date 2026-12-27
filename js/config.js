@@ -5,14 +5,15 @@ export const CFG = {
 
   // Build id: the self-check in index.html compares against this. A mismatch means the browser is running stale cached JS.
   // Whenever the code changes, bump this AND __EXPECT_BUILD in index.html.
-  build: '2026-12-26a',
+  build: '2026-12-27a',
 
 
   // ---------- Online leaderboard ----------
   // URL of the Cloudflare Worker in leaderboard/ (see leaderboard/SETUP.md), e.g. 'https://skybreak-lb.you.workers.dev'.
   // Empty = no leaderboard: the button and the rank line stay hidden and nothing is ever sent.
   leaderboard: {
-    url: '',
+    // (only on the site itself: a copy somewhere else has no leaderboard)
+    url: typeof location !== 'undefined' && location.hostname === 'larryzpl123.github.io' ? 'https://skybreak-lb.larryzhong.workers.dev' : '',
   },
 
   // ---------- World ----------

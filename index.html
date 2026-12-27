@@ -14,6 +14,33 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
+<script>
+  // The game moved here from peilinzhong2008.github.io. Its page there sends this browser's progress along behind the #
+  // (#move=..., see moved/index.html in the dev repo). Taken once: at once when nothing has been played here, else the
+  // player is asked. Before everything else, because the game reads its save when it starts.
+  (function () {
+    var m = /^#move=([\w-]+)(#.*)?$/.exec(location.hash);
+    if (!m) return;
+    try { history.replaceState(null, '', location.pathname + location.search + (m[2] || '')); } catch (e) {}
+    var from = document.referrer;
+    if (from && from.indexOf('https://peilinzhong2008.github.io/') !== 0 && from.indexOf(location.origin + '/') !== 0) return;
+    try {
+      var L = localStorage, KEYS = ['skybreak_save', 'skybreak_lang', 'skybreak_best', 'skybreak_blueprint', 'skybreak_now', 'skybreak_loud', 'skybreak_quiet'];
+      if (L.getItem('skybreak_moved')) return;
+      var o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
+      var read = function (s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } };
+      var here = read(L.getItem('skybreak_save')), old = read(o.skybreak_save), count = function (s) { return Array.isArray(s.planes) ? s.planes.length : 0; };
+      var take = true;
+      if (here.runs > 0 || count(here) || here.ladderLevel > 0 || (here.lb && here.lb.locked)) {
+        var zh = (L.getItem('skybreak_lang') || o.skybreak_lang || navigator.language || '').indexOf('zh') === 0;
+        take = confirm(zh ? '在旧网址找到了你的存档：飞过 ' + (+old.runs || 0) + ' 次，存了 ' + count(old) + ' 架飞机。\n这里也有：飞过 ' + (+here.runs || 0) + ' 次，存了 ' + count(here) + ' 架飞机。\n\n按“确定”换成旧网址的，按“取消”保留这里的。'
+          : 'Your progress from the old address: ' + (+old.runs || 0) + ' runs, ' + count(old) + ' saved planes.\nHere: ' + (+here.runs || 0) + ' runs, ' + count(here) + ' saved planes.\n\nOK takes the old one, Cancel keeps what is here.');
+      }
+      if (take) KEYS.forEach(function (k) { if (typeof o[k] === 'string') L.setItem(k, o[k]); });
+      L.setItem('skybreak_moved', take ? 'taken' : 'kept');
+    } catch (e) {}
+  })();
+</script>
 <title>Skybreak Protocol</title>
 <style>
   :root{
@@ -1042,7 +1069,7 @@
   background:rgba(180,30,30,.95);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:pre-wrap"></div>
 </div><!-- #app -->
 <script>
-  window.__EXPECT_BUILD = '2026-12-26a';
+  window.__EXPECT_BUILD = '2026-12-27a';
   // A cached old page (a home-screen app kept one for days, and its runs had no take-off tickets): ask the server
   // for the current page, and if it is a newer version, open that. ?b=... is a new address, so nothing cached is
   // reused; it reloads at most once per version and never goes back to an older one.
