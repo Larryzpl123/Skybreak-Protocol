@@ -391,7 +391,8 @@ The **AI Ladder** button (next to Sortie) is a 1v1 against an AI pilot, in your 
 - Each level has its own map, always in clear weather. No power-ups: just you and the AI.
 - The **AI Ladder** tab on the leaderboard ranks pilots by the highest level cleared (who got there first breaks
   a tie), with the rank of the AI at that level: Rookie, Cadet, Wingman, Pilot, Veteran, Ace, Top Gun, Elite, Legend,
-  Phantom (three levels each). It never touches your Elo. At most 15 levels a day count on the board.
+  Phantom (three levels each). It never touches your Elo. At most 15 levels a day count on the board. The boards for
+  normal and Creative runs show the same ranks by the wave reached (wave 12 = level 12 = Pilot).
 
 **Copy stats** (in the hangar) copies your last 20 runs as plain text: plane, layout, wave, score, time,
 accuracy, cause of death and where the damage came from. Runs shorter than 30 seconds are left out, so quick

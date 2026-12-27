@@ -78,8 +78,10 @@ const pilot = r => `${esc(r.callsign)} <span class="rsP">#${r.id}</span>` +
   (r.locked === 0 ? '<span class="rsU" title="This pilot can still change their callsign">not locked</span>' : '');
 // Copy: load the plane that run was flown in (the server keeps its parts, never a name)
 const copyBtn = r => (r.hp ? ` <button class="rsCopy" data-id="${Number(r.id)}" data-day="${esc(r.day || '')}" data-plane="${r.src === 'plane' ? esc(r.plane) : ''}" data-who="${esc(pilotName(r))}" title="Load this plane into your hangar">Copy</button>` : '');
+// the AI Ladder's ranks as a tag, left of the ladder level or (the same numbers) of the wave a run reached
+const tierTag = level => { const { rank, n } = tierAt(level); return `<span class="rsTier t${n < 3 ? 0 : n < 6 ? 1 : n < 9 ? 2 : 3}">${rank}</span>`; };
 const boardRow = (r, mine) => `<tr${mine ? ' class="rsMe"' : ''}><td class="rsN">${r.rank}</td><td>${pilot(r)}</td>
-  <td class="rsNum">${r.score}</td><td class="rsNum">${r.wave}</td><td class="rsPlane">${esc(r.plane)}${copyBtn(r)}</td>
+  <td class="rsNum">${r.score}</td><td class="rsTierCell">${tierTag(r.wave)}</td><td class="rsNum">${r.wave}</td><td class="rsPlane">${esc(r.plane)}${copyBtn(r)}</td>
   <td class="rsNum">${fmtTime(r.time)}</td><td>${r.day ? fmtDay(r.day) : fmtDate(r.at)}</td></tr>`;
 // (week / month / year rows carry the map's day, a UTC date: shown as is, so an evening run in America on the
 // Oct 1 map says Oct 1 and not Sep 30, which looked like it did not belong on the October board)
@@ -109,7 +111,7 @@ function pvpBoardHtml(res, myId) {
 
 // Creative board: best run in a plane over the normal limits, with the load it carried
 const creativeRow = (r, mine) => `<tr${mine ? ' class="rsMe"' : ''}><td class="rsN">${r.rank || '-'}</td><td>${pilot(r)}</td>
-  <td class="rsNum">${r.score}</td><td class="rsNum">${r.wave}</td><td class="rsNum">${r.load}</td>
+  <td class="rsNum">${r.score}</td><td class="rsTierCell">${tierTag(r.wave)}</td><td class="rsNum">${r.wave}</td><td class="rsNum">${r.load}</td>
   <td class="rsNum">${fmtTime(r.time)}</td><td>${r.day ? fmtDay(r.day) : fmtDate(r.at)}</td></tr>`;
 function creativeBoardHtml(res, myId) {
   const me = res.me;
@@ -118,12 +120,11 @@ function creativeBoardHtml(res, myId) {
     (me.rank ? ` · rank <b>#${me.rank}</b> of ${res.total}` : ' · lock in your callsign to be listed') + '</div>';
   if (!res.rows.length && !(me && me.rank)) return you + '<div class="rsEmpty">No Creative runs yet.</div>';
   let rows = placeMe(res.rows, me).map(r => creativeRow(r, r.id === myId)).join('');
-  if (me && me.rank && me.rank > res.rows.length + 1) rows += `<tr class="rsGap"><td colspan="7">...</td></tr>` + creativeRow(me, true);
-  return you + `<table class="rsTable"><thead><tr><th>#</th><th>Pilot</th><th>Score</th><th>Wave</th><th data-zh="负载">Load</th><th>Survived</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>`;
+  if (me && me.rank && me.rank > res.rows.length + 1) rows += `<tr class="rsGap"><td colspan="8">...</td></tr>` + creativeRow(me, true);
+  return you + `<table class="rsTable"><thead><tr><th>#</th><th>Pilot</th><th>Score</th><th></th><th>Wave</th><th data-zh="负载">Load</th><th>Survived</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 // AI Ladder board: the highest level each pilot has cleared, with the rank of the AI they beat there
-const tierTag = level => { const { rank, n } = tierAt(level); return `<span class="rsTier t${n < 3 ? 0 : n < 6 ? 1 : n < 9 ? 2 : 3}">${rank}</span>`; };
 const ladderRow = (r, mine) => `<tr${mine ? ' class="rsMe"' : ''}><td class="rsN">${r.rank || '-'}</td><td>${pilot(r)}</td>
   <td class="rsTierCell">${tierTag(r.level)}</td><td class="rsNum">${r.level}</td><td class="rsNum">${fmtTime(r.time)}</td><td>${fmtDate(r.at)}</td></tr>`;
 function ladderBoardHtml(res, myId) {
@@ -201,8 +202,8 @@ export function boardHtml(res, myId) {
   if (!res.rows.length && !(me && me.rank)) return you + `<div class="rsEmpty">Nobody on ${what} yet. Be the first!</div>`;   // (just me: placeMe puts me in)
   const withDay = r => (daily && res.day ? { ...r, day: res.day } : r);       // today's board: the map's day too
   let rows = placeMe(res.rows, me).map(r => boardRow(withDay(r), r.id === myId)).join('');
-  if (me && me.rank && me.rank > res.rows.length + 1) rows += `<tr class="rsGap"><td colspan="7">...</td></tr>` + boardRow(withDay(me), true);
-  return you + `<table class="rsTable"><thead><tr><th>#</th><th>Pilot</th><th>Score</th><th>Wave</th><th>Plane</th><th>Survived</th><th>Date</th></tr></thead>
+  if (me && me.rank && me.rank > res.rows.length + 1) rows += `<tr class="rsGap"><td colspan="8">...</td></tr>` + boardRow(withDay(me), true);
+  return you + `<table class="rsTable"><thead><tr><th>#</th><th>Pilot</th><th>Score</th><th></th><th>Wave</th><th>Plane</th><th>Survived</th><th>Date</th></tr></thead>
     <tbody>${rows}</tbody></table>`;
 }
 
