@@ -29,7 +29,7 @@ switches it, and your browser remembers the choice. To send someone the game in 
 > Opening `index.html` directly (as a `file://` page) will not work: three.js ships as ES modules,
 > which browsers block on `file://`. The local server fixes that, and it also writes your `save.txt`.
 
-**First time?** The game starts with a short **flight training**: each step waits until you have actually done it
+**First time?** Press **Start** on the cover for a short **flight training** (or skip it): each step waits until you have actually done it
 (climb, turn, shoot a target, fire a missile, grab a power-up). `Esc` skips it; the hangar's **Training** button
 replays it.
 

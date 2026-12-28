@@ -1476,8 +1476,50 @@ if (typeof location !== 'undefined' && /#(plane|p)=/.test(location.hash || '')) 
   // (just a message, no window: a first-time visitor also gets the callsign window, and two windows would overlap)
   hangar.loadShared(shared).then(ok => { if (!ok) hangar.toast(document.getElementById('hgShareMsg').textContent); });
 }
-document.getElementById('loading').style.display = 'none';
-// First time ever (nothing saved yet): start with the flight training. Esc skips it; the hangar has a Training button.
-if (!Save.data.tutorialDone && Save.data.runs === 0) startTraining();
-else enterHangar();
-requestAnimationFrame(loop);
+/* ================= The cover ================= */
+// index.html shows it while the scripts load. First time ever (nothing saved yet): it stays, with a Start button that
+// leads to the flight training (Skip goes to the hangar, which has a Training button). Everybody else goes straight to
+// the hangar. ?cover in the address shows it to anyone.
+const firstTime = !Save.data.tutorialDone && Save.data.runs === 0;
+const cover = document.getElementById('loading');
+function begin(train) {
+  if (train) startTraining(); else enterHangar();
+  last = performance.now();
+  requestAnimationFrame(now => {                       // the cover goes once there is a picture under it
+    loop(now);
+    cover.classList.add('gone');
+    setTimeout(() => { cover.style.display = 'none'; }, 400);
+  });
+}
+function showCover() {
+  let open = true;
+  const start = document.getElementById('coverStart'), skip = document.getElementById('coverSkip');
+  const go = train => {
+    if (!open) return;
+    open = false;
+    removeEventListener('keydown', onKey, true);
+    pad.swallow();
+    begin(train);
+  };
+  // Enter or Space starts (unless Tab went to a button: then the browser presses that one). No key gets past the cover.
+  const onKey = e => {
+    e.stopImmediatePropagation();
+    if (e.key !== 'Enter' && e.key !== ' ' || e.repeat || document.activeElement === skip || document.activeElement === start) return;
+    e.preventDefault();
+    go(firstTime);
+  };
+  addEventListener('keydown', onKey, true);
+  start.onclick = () => go(firstTime);
+  skip.onclick = () => { if (open) Save.setFlag('tutorialDone'); go(false); };
+  if (!firstTime) document.getElementById('cvFirst').style.display = 'none';
+  cover.classList.add('ready');
+  const wait = () => {
+    if (!open) return;
+    View.check();
+    pad.poll();
+    if (pad.hit(BTN.A) || pad.hit(BTN.START)) go(firstTime); else requestAnimationFrame(wait);
+  };
+  requestAnimationFrame(wait);
+}
+if (firstTime || typeof location !== 'undefined' && /[?&]cover\b/.test(location.search || '')) showCover();
+else begin(false);
